@@ -11,7 +11,7 @@ const API_KEY = process.env.CLASH_ROYALE_API_KEY;
 // ─── Export for Vercel serverless ─────────────────────────────────────────
 module.exports = app;
 
-// ─── Middleware ───────────────────────────────────────────────────────────────
+// ─── Middleware ─────────────────────────────────────────────────────────
 app.use(cors());
 app.use(express.json());
 app.use(express.static(__dirname));
@@ -183,10 +183,10 @@ app.get("/api/player/:tag", async (req, res) => {
 
 // ─── Catch-all: serve frontend ────────────────────────────────────────────────
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
-// ─── Start server ─────────────────────────────────────────────────────────────
+// ─── Start server ────────────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`\n🏆 Clash Royale Collection Calculator`);
   console.log(`   Server running at: http://localhost:${PORT}`);
