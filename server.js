@@ -8,6 +8,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.CLASH_ROYALE_API_KEY;
 
+// ─── Export for Vercel serverless ─────────────────────────────────────────
+module.exports = app;
+
 // ─── Middleware ───────────────────────────────────────────────────────────────
 app.use(cors());
 app.use(express.json());
