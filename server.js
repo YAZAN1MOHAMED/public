@@ -70,9 +70,11 @@ function processCard(raw, cardType) {
 // ─── API Route: GET /api/player/:tag ─────────────────────────────────────────
 app.get("/api/player/:tag", async (req, res) => {
   const rawTag = req.params.tag;
+  console.log(`[API] /api/player/:tag request received for tag: ${rawTag}`);
 
   // Validate API key is set
   if (!API_KEY) {
+    console.error("[API] API_KEY is not set in environment variables");
     return res.status(500).json({
       error: "Server misconfiguration",
       message:
@@ -84,6 +86,7 @@ app.get("/api/player/:tag", async (req, res) => {
   const cleanTag = sanitizeTag(rawTag);
 
   if (!cleanTag || cleanTag.length < 3) {
+    console.warn(`[API] Invalid tag provided: ${cleanTag}`);
     return res.status(400).json({
       error: "Invalid tag",
       message: "Please enter a valid player tag (e.g. #ABC123).",
@@ -92,6 +95,7 @@ app.get("/api/player/:tag", async (req, res) => {
 
   const encodedTag = encodeURIComponent(`#${cleanTag}`);
   const apiUrl = `https://api.clashroyale.com/v1/players/${encodedTag}`;
+  console.log(`[API] Fetching from Clash Royale API: ${apiUrl}`);
 
   try {
     const response = await fetch(apiUrl, {
@@ -102,9 +106,13 @@ app.get("/api/player/:tag", async (req, res) => {
       },
     });
 
+    console.log(`[API] Clash Royale API response status: ${response.status}`);
+
     // Handle non-OK responses from Clash Royale API
     if (!response.ok) {
       const errorBody = await response.json().catch(() => ({}));
+      console.error(`[API] Clash Royale API error:`, { status: response.status, errorBody });
+      
       if (response.status === 404) {
         return res.status(404).json({
           error: "Player not found",
@@ -133,6 +141,7 @@ app.get("/api/player/:tag", async (req, res) => {
     }
 
     const data = await response.json();
+    console.log(`[API] Successfully parsed Clash Royale API response for player: ${data.name}`);
 
     // ─── Combine regular cards + support/tower troop cards ───────────────────
     // The API returns battle cards in `cards` and tower troops in `supportCards`
@@ -168,9 +177,10 @@ app.get("/api/player/:tag", async (req, res) => {
       cards,
     };
 
+    console.log(`[API] Sending response for player ${data.name} with ${cards.length} cards`);
     return res.json(result);
   } catch (err) {
-    console.error("Error fetching player data:", err.message);
+    console.error("[API] Unexpected error in /api/player/:tag route:", err);
     return res.status(500).json(
       {
         error: "Server error",
@@ -183,6 +193,7 @@ app.get("/api/player/:tag", async (req, res) => {
 
 // ─── Catch-all: serve frontend ────────────────────────────────────────────────
 app.get("*", (req, res) => {
+  console.log(`[SERVER] Serving index.html for request: ${req.path}`);
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
